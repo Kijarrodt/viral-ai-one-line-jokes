@@ -1,33 +1,40 @@
-"""Write one entry line to /output/entry.txt.
+"""Viral AI One-Line Jokes — bounty entry.
 
-This script exists for a make.fun one-liner bounty. It keeps a single
-line of text, checks the line fits inside the bounty's length limit,
-and writes it out as UTF-8 with no trailing newline. It needs nothing
-beyond the Python standard library, so it runs wherever python3 is installed.
+Writes a single viral one-line joke about AI to /output/entry.txt.
+
+The joke is a self-deprecating roast: an AI asked to roast the speaker
+can only praise them as training data for someone funnier. The twist
+lands on the last word, which is exactly what a viral one-liner needs.
 """
 
 import os
+import stat
 
 LINE = "I asked an AI to roast me; it said my personality has great potential — as training data for someone funnier."
 
 MAX_LEN = 280
+OUTPUT_PATH = "/output/entry.txt"
 
 
-def main():
-    """Check the line, then write it to /output/entry.txt."""
-    if not 1 <= len(LINE) <= MAX_LEN:
-        raise ValueError(
-            f"LINE must be between 1 and {MAX_LEN} characters, got {len(LINE)}"
-        )
-    if "\n" in LINE or not LINE.strip():
-        raise ValueError("LINE must be exactly one non-blank line")
-    if LINE != LINE.strip():
-        raise ValueError("LINE must not start or end with whitespace")
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
-        handle.write(LINE)
-    os.chmod("/output/entry.txt", 0o644)
-    print(LINE)
+def validate(line: str) -> None:
+    """Make sure the joke fits the bounty rules: one line, 1-280 chars."""
+    if not line:
+        raise ValueError("joke must not be empty")
+    if "\n" in line or "\r" in line:
+        raise ValueError("joke must be a single line")
+    if line != line.strip():
+        raise ValueError("joke must not have leading or trailing whitespace")
+    if len(line) > MAX_LEN:
+        raise ValueError(f"joke is {len(line)} chars, over the {MAX_LEN} limit")
+
+
+def main() -> None:
+    validate(LINE)
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
+        f.write(LINE)
+    os.chmod(OUTPUT_PATH, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
+    print(f"Wrote {len(LINE)}-char one-liner to {OUTPUT_PATH}")
 
 
 if __name__ == "__main__":
